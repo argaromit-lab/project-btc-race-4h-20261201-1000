@@ -132,6 +132,29 @@ public development leader, and a verified synthetic 50% market gap violates
 the 25% race drawdown guardrail. Nothing in this single-day research proves the
 live race will be profitable or compliant.
 
+## Optimization cycle v2
+
+The second exit-focused cycle tested six frozen participation policies on the
+same already-reused train/validation ranges. H0 remained selected: age12 had
+preterminal +3.512583 USDC, age16 +1.965735, age16-stop60 +2.314266,
+age16-stop100 +1.965735, and age12-target30-stop60 +3.510308, versus H0
++4.258636. Every alternative was below H0 and none passed the required
+promotion margin. All alternatives did retain 22 fills in the five measured
+aligned blocks, but activity alone was insufficient. The previously inspected
+terminal was not used for selection. The cycle's H3 was correctly not forced.
+
+The new loss-stop branch is covered by a unit test proving it reacts only after
+an actual fill. It is not active in `config.json`. Full cycle output is under
+`.makefun-kit/upgrade-h0-h2-v2.json`.
+
+Final verification after the H2 test branch was added: 23/23 unit tests pass.
+Two fresh official Docker grade invocations both reproduce H0 action SHA-256
+`c9487709228517803578956de0cad4e2b5291aad47f1016a83746f019fdc59f4` and
+the same score (+4.948128 USDC, 32 fills, 0.002145419 drawdown,
++3.023382 USDC at 2x fees), with `valid=true` and L1 replay passing. Both
+remain locally `prize_eligible=false` without transcript upload. The
+configuration is still H0; no H2 exit change is enabled.
+
 Two independent local invocations of the official CLI completed against fresh
 Docker replays. Both produced identical results:
 

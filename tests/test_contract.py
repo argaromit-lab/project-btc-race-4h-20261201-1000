@@ -174,6 +174,30 @@ class PolicyBehavior(unittest.TestCase):
         h1 = simulate(bars, dict(CONFIG, compact_history=True))
         self.assertEqual(h1, h0)
 
+    def test_pace_loss_guard_responds_only_after_an_actual_fill(self):
+        bars = tape(4)
+        close_after_drop = str(int(bars[2]["c"]) * 98 // 100)
+        bars[2].update(o=bars[1]["c"], h=bars[1]["c"], l=close_after_drop, c=close_after_drop)
+        hello = make_hello(bars)
+        engine = Replay(hello)
+        policy = Policy(hello, dict(CONFIG, pace_loss_stop_bps=60))
+
+        first = engine.batch(0, bars[0])
+        first_reply = policy.reply(first)
+        self.assertEqual(first_reply["orders"][0]["side"], "buy")
+        submit(engine, 0, first_reply["orders"])
+
+        fill_batch = engine.batch(1, bars[1])
+        self.assertEqual(fill_batch["fills"][0]["status"], "filled")
+        fill_reply = policy.reply(fill_batch)
+        self.assertFalse(fill_reply["orders"])
+        submit(engine, 1, fill_reply["orders"])
+
+        loss_batch = engine.batch(2, bars[2])
+        loss_reply = policy.reply(loss_batch)
+        self.assertEqual(loss_reply["orders"][0]["side"], "sell")
+        self.assertEqual(loss_reply["orders"][0]["qty"], loss_batch["account"]["positions"][0]["qty"])
+
     def test_price_event_candidates_are_deterministic_and_protocol_bounded(self):
         bars = tape(240)
         candidates = [

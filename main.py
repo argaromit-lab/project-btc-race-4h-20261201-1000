@@ -192,7 +192,9 @@ class Policy:
             pace_profit = (pace_net - self.pace_cost) * BPS // max(1, self.pace_cost)
             hold_limit = self.config.get("pace_max_hold_bars", 8 if rebound_pacing else 2)
             profit_target = self.config.get("pace_profit_bps", 18)
-            if seq - self.pace_since >= hold_limit or (rebound_pacing and pace_profit >= profit_target):
+            loss_stop = self.config.get("pace_loss_stop_bps")
+            stopped = loss_stop is not None and pace_profit <= -loss_stop
+            if stopped or seq - self.pace_since >= hold_limit or (rebound_pacing and pace_profit >= profit_target):
                 return self._sell(self.pace_qty, batch, "pace", c, total)
         core_value = self.value(self.core_qty, c)
         self.core_peak = max(self.core_peak, c) if self.core_qty else 0
