@@ -258,3 +258,31 @@ research or race data.
   No external publication, push, or submission occurred.
 - Detailed notes, preregistration, references, candidate results, test logs and
   both official outputs are in ignored `.makefun-kit/upgrade-v3-*` artifacts.
+
+## Optimization cycle V4 — risk-budgeted core
+
+This is a separate, preregistered sizing experiment. It changes only the core
+exposure cap in candidate configs; no runtime source or active config changed.
+The terminal slice was not simulated. Train and validation data remain reused
+from earlier cycles, so this is exploratory evidence, not fresh OOS.
+
+| Core cap | Preterminal net | 2x-fee closed-loop | 50% gap DD | 99% gap DD | Depth-collapse DD | Fills in each aligned block |
+|---:|---:|---:|---:|---:|---:|---:|
+| 20% | +2.494656 | -0.942213 | 10.21% | 20.18% | 14.02% | 22 / 22 / 22 / 22 |
+| 25% | +2.496462 | -0.939546 | 10.21% | 20.18% | 14.02% | 22 / 22 / 22 / 22 |
+| 30% | +2.829916 | -0.484280 | 10.21% | 20.18% | 14.02% | 22 / 22 / 22 / 22 |
+| 40% | +3.423240 | -0.038679 | 20.29% | 40.15% | 33.14% | 22 / 22 / 22 / 22 |
+| 60% (H0) | +4.258636 | -0.038679 | 30.30% | 59.94% | 52.65% | 22 / 22 / 22 / 22 |
+
+The forced-inventory stress cases confirm that 20–30% caps bring the three
+synthetic shock DDs below 25%, while preserving block activity. Every cap fails
+the preregistered positive 2x-fee preterminal gate. At 40%, the more severe gap
+and depth-collapse gates fail; H0 at 60% fails all three. Therefore no cap is
+promoted, H3 is skipped, `config.json` stays at 60%, and the V3 failed terminal
+result remains unchanged.
+
+The first harness run hit the prior stress helper's fixed >55% exposure
+assertion; the risk harness was changed to assert that the tested policy
+actually held core inventory before the shock. A second harness-only call-name
+error was corrected. The final harness completed all five caps; all run logs
+and the frozen report are preserved under ignored `.makefun-kit/upgrade-v4-*`.
