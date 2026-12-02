@@ -3,6 +3,7 @@
 import json
 import sys
 from collections import deque
+from itertools import islice
 from pathlib import Path
 
 
@@ -161,7 +162,11 @@ class Policy:
             self.entry_after = seq + n
             self.history.clear()
             self.fast = self.slow = self.atr = None
-        prior = [item[1] for item in self.history]
+        if self.config.get("compact_history", False):
+            start = max(0, len(self.history) - n)
+            prior = [item[1] for item in islice(self.history, start, None)]
+        else:
+            prior = [item[1] for item in self.history]
         true_range = max(high - low, abs(high - previous), abs(low - previous))
         fast_period = max(3, n // 3)
         self.fast = c if self.fast is None else (self.fast * (fast_period - 1) + 2 * c) // (fast_period + 1)
@@ -185,8 +190,9 @@ class Policy:
             pace_net = pace_value * (BPS - self.fee - self.slip) // BPS
             pace_net = pace_net * depth // (depth + pace_value)
             pace_profit = (pace_net - self.pace_cost) * BPS // max(1, self.pace_cost)
-            hold_limit = 8 if rebound_pacing else 2
-            if seq - self.pace_since >= hold_limit or (rebound_pacing and pace_profit >= 18):
+            hold_limit = self.config.get("pace_max_hold_bars", 8 if rebound_pacing else 2)
+            profit_target = self.config.get("pace_profit_bps", 18)
+            if seq - self.pace_since >= hold_limit or (rebound_pacing and pace_profit >= profit_target):
                 return self._sell(self.pace_qty, batch, "pace", c, total)
         core_value = self.value(self.core_qty, c)
         self.core_peak = max(self.core_peak, c) if self.core_qty else 0
@@ -242,9 +248,24 @@ class Policy:
         if enter and can_add and target - core_value >= self.minimum:
             return self._buy(min(200 * self.quote, target - core_value), batch, "core", depth, c, total)
         since_buy = seq - self.last_buy
-        pace_due = since_buy >= 16
-        if rebound_pacing:
-            pace_due = since_buy >= 20 or (since_buy >= 12 and c > previous and c > self.fast)
+        pace_entry_rule = self.config.get("pace_entry_rule", "legacy")
+        if pace_entry_rule == "legacy":
+            pace_due = since_buy >= 20 or (since_buy >= 12 and c > previous and c > self.fast) if rebound_pacing else since_buy >= 16
+        else:
+            signal_after = self.config.get("pace_signal_after", 12)
+            fallback_after = self.config.get("pace_fallback_after", 20)
+            green = c >= previous and c >= self.fast
+            signal = c > previous and c > self.fast
+            if pace_entry_rule == "discount-bounce":
+                signal = signal and ready and deviation <= -self.config.get("pace_discount_bps", 35)
+            elif pace_entry_rule == "momentum":
+                short = min(3, len(prior))
+                move = (c - prior[-short]) * BPS // prior[-short] if short else 0
+                signal = signal and move >= self.config.get("pace_min_move_bps", 3)
+            elif pace_entry_rule != "green-fallback":
+                raise ValueError("unknown participation entry rule")
+            qualified_fallback = green if self.config.get("pace_fallback_requires_green", True) else True
+            pace_due = (since_buy >= signal_after and signal) or (since_buy >= fallback_after and qualified_fallback)
         if (self.config.get("participation", True) and self.fills < 22 and not self.pace_qty
                 and pace_due and not gap and seq >= self.entry_after):
             return self._buy(self.minimum + self.quote // 4, batch, "pace", depth, c, total)

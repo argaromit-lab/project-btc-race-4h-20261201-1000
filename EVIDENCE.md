@@ -95,7 +95,42 @@ separate forced-momentum risk scenario verifies ~60.55% invested before a
 drawdown. These are explicitly synthetic failures, proving that gaps can
 exceed the 25% race guardrail before a next-open exit. A shallow pool correctly
 prevents orders and fails activity. Missing bars/rejections can prevent
-activity. Profits in a simple synthetic rise are not forecasts.
+  activity. Profits in a simple synthetic rise are not forecasts.
+
+## Evolutionary optimization checkpoint
+
+The configured project-history workspace was checked separately; it contained
+only this entry's existing V1/V2/V3 evidence, not independent fresh race data.
+Public Top-1 remains a rounded development-only comparison of about +151 USDC
+and 299 fills; no private source was copied or used.
+
+- **H0:** current committed policy, rechecked against the official Docker
+  action log. Baseline action output matches byte-for-byte.
+- **H1 low-overhead pass:** materializing only the active rolling-lookback
+  suffix preserves the exact H0 official action hash. Nine 1,440-batch
+  policy-only measurements on host Python 3.12.10: median 34.0117 ms H0 versus 33.471 ms
+  H1, a 1.59% change (below the preregistered 5% requirement); H1 p90 was
+  40.2879 ms versus 34.859 ms. **Not promoted.** This is host microbenchmark
+  evidence, not a pinned-container throughput claim.
+- **H2 lateral trade-entry pass:** on already reused train/validation bars,
+  H0 preterminal PnL was +4.258636 USDC. Green-fallback +3.715474, discount-
+  bounce-35 +2.018774, discount-bounce-70 +0.673993, short-momentum-2
+  +3.206801, and short-momentum-6 +2.648771. Every tested H2 variant was
+  inferior to H0; discount/momentum variants also missed 20 fills in at least
+  one aligned 240-bar segment. **No H2 candidate promoted.**
+- **H3 fusion:** skipped because neither H1 nor H2 passed its advancement gate.
+  H0 remains the selected implementation. The reused terminal remains
+  diagnostic only and did not select or tune any H1/H2 candidate.
+- `config.json` still selects H0; no experimental H1/H2 switch is active.
+- All candidate definitions, exact per-split metrics, action hashes, stress
+  cases and nine-run timings are under ignored `.makefun-kit/upgrade-*`.
+  No session bundle was uploaded and no remote entry was submitted.
+
+**Recommendation: not ready to submit.** H0's positive dev gate is reproducible,
+but reused validation/terminal behavior is negative, it remains far below the
+public development leader, and a verified synthetic 50% market gap violates
+the 25% race drawdown guardrail. Nothing in this single-day research proves the
+live race will be profitable or compliant.
 
 Two independent local invocations of the official CLI completed against fresh
 Docker replays. Both produced identical results:
@@ -114,6 +149,14 @@ Docker replays. Both produced identical results:
   marked `prize_eligible=false` (`no_transcripts`, `coverage_below_gate`,
   `cost_unpriced`). Thus they prove a reproducible local **dev** score only;
   they do not constitute an entry, race admission or reward eligibility.
+
+After the local H1/H2 diagnostic options were added, two more independent
+Docker replays of the unchanged H0 `config.json` again returned the same net
+PnL, fills, drawdown, 2x-fee PnL, and action hash as above; both L1 checks
+reproduced. The new aggregate result hashes differed (`ea239a4c...` and
+`16cdf56c...`), so this report claims equality of bot actions and financial
+metrics, not equality of the entire result envelope. Both still reported
+`prize_eligible=false` without transcripts.
 
 No repository commit has been pushed; no GitHub About metadata or bounty
 submission has been changed. Local source, tests and evidence are saved here.

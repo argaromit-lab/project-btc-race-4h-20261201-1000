@@ -168,6 +168,31 @@ class PolicyBehavior(unittest.TestCase):
         second = simulate(bars, CONFIG)
         self.assertEqual(first, second)
 
+    def test_compact_history_is_byte_identical_to_h0(self):
+        bars = tape(240)
+        h0 = simulate(bars, CONFIG)
+        h1 = simulate(bars, dict(CONFIG, compact_history=True))
+        self.assertEqual(h1, h0)
+
+    def test_price_event_candidates_are_deterministic_and_protocol_bounded(self):
+        bars = tape(240)
+        candidates = [
+            dict(CONFIG, pace_entry_rule="green-fallback", pace_fallback_requires_green=True),
+            dict(CONFIG, pace_entry_rule="discount-bounce", pace_discount_bps=35,
+                 pace_fallback_requires_green=True),
+            dict(CONFIG, pace_entry_rule="momentum", pace_min_move_bps=2,
+                 pace_fallback_requires_green=True),
+        ]
+        for config in candidates:
+            with self.subTest(policy=config["pace_entry_rule"]):
+                metric, engine = simulate(bars, config, capture=True)
+                self.assertEqual(metric, simulate(bars, config))
+                self.assertEqual(metric["rejected"], 0)
+                self.assertTrue(all(len(reply["orders"]) <= 16 for reply in engine.replies))
+                self.assertTrue(all(int(order["notional_quote_units"]) >= 100_000_000
+                                    for reply in engine.replies for order in reply["orders"]
+                                    if order["side"] == "buy"))
+
     def test_fee_stress_has_real_cost(self):
         base = simulate(tape(), CONFIG)
         doubled = simulate(tape(), CONFIG, fees=2)
