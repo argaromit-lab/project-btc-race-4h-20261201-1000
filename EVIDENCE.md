@@ -186,3 +186,75 @@ submission has been changed. Local source, tests and evidence are saved here.
 The development image has passed its numeric gate, but re-used terminal
 performance is negative and synthetic tail risk exceeds the guardrail, so
 future profit or the final race outcome remain unknown.
+
+## Optimization cycle V3 — public references and local-low pacer
+
+The configured project-history location `G:\bounties\_history\btc-race-4h-20261201-1000`
+was checked separately. It contains only the workspace file, with no additional
+research or race data.
+
+### Public comparison
+
+- Retrieved the public dev leaderboard at `2026-12-02T06:54:52.550143Z`;
+  the response SHA-256 is
+  `8c6164a5d38502806d6a9afe2a7a068d50a860ba69fce7a28613ab604e24a00b`.
+  Top 20 metadata is under
+  `G:\kits\btc-race-4h-20261201-1000-samples\leaderboard-top20-dev-metadata-live.json`;
+  the inspected Top 1 leaderboard screenshot is
+  `G:\kits\btc-race-4h-20261201-1000-top1.png`.
+- Top 1 exact public dev metrics: +150.753842 USDC, 299 fills, 0.2392328%
+  drawdown, 48.0878% exposure, and +120.953550 USDC at 2x fees. Top 2 and 3
+  report +150.753646 and +150.753520 USDC, 300/299 fills, about 0.239% DD,
+  roughly 48.1% exposure, and +120.95–120.97 USDC at 2x fees.
+- Rows 4–20 also display about +151 USDC with 297–300 fills. Several entrant
+  titles mention exact-DP dev schedules, impact splitting, or dip accumulation;
+  these are unverified titles. Source and action logs were withheld; no peer
+  source or actions were requested or copied. All scores are same-day dev
+  results, not final race results.
+- Current requirements retrieved at `2026-12-02T06:56:43.858878Z` confirm no
+  `strict_transcripts` field and `transcripts_witnessed.applies=false`.
+  Transcripts remain required for a submission. No recording or upload was
+  created in this local research cycle.
+
+### Frozen V3 experiment
+
+- H0 was anchored before evaluating the H2 grid. It matches all 1,440 replies
+  from the saved official Docker action log exactly. H0 preterminal net was
+  +4.258636 USDC; full dev was +4.948128 USDC, 32 fills and 0.2145419% DD.
+- H1 was carried forward as rejected: compact history preserved actions but
+  improved median policy time only 1.59%, below the predeclared 5% threshold.
+- H2 tested the nine preregistered combinations of local-low lookback 6/12/24
+  and fair-value discount 0/15/30 bps. None passed the preterminal gates. The
+  best objective was lookback 12 / discount 15 bps, with +2.300772 USDC
+  combined preterminal net, below H0's +4.258636. Its validation nets (-1.077607,
+  -1.103680) were worse than H0 (-0.429180, -0.260312); its third aligned
+  240-bar block had only 18 fills. No H2 variant was promoted.
+- H3 was skipped because H1 failed and H2 did not qualify. The selected
+  configuration remains the original H0 `config.json` (raw file SHA-256
+  `adeb12f9353d88d6e85e444d0bce45ea64d7a9c85d3fff9818fc124ebb0d01e5`; its
+  canonical JSON digest is `fecc9e5f05b289e88f418a3f8397390b02c26de714779468e673711f8d134cd3`).
+  The low-bounce source/test experiment was reverted from runtime and retained
+  as `.makefun-kit/upgrade-v3-low-bounce.patch` with the local report and
+  harness.
+- The frozen H0's reused terminal diagnostic remains -1.561090 USDC; it is not
+  fresh OOS and was not used to select a candidate. The synthetic forced-core
+  shock tests measured 30.2959% DD for a 50% gap, 59.9438% for a 99% gap, and
+  52.6512% with a simultaneous depth collapse. These scenarios block the
+  predeclared <=25% stress gate; they are synthetic diagnostics, not forecasts.
+
+### Final verification
+
+- After reverting the failed H2 mutation, the active H0 policy passed all
+  23 unit tests. Two separate fresh Docker `grade-local` invocations both
+  returned `valid=true`, `compliant=true`, L1 replay passing, +4.948128 USDC,
+  32 fills, 0.002145419 DD, and +3.023382 USDC at 2x fees. Both action hashes
+  are `c9487709228517803578956de0cad4e2b5291aad47f1016a83746f019fdc59f4`;
+  both result hashes are `1eae29c04fc01ca1c9482ee1091c7cfa76a9e6a8e7060460c6ada9afb74bd2f3`.
+- The H2-only test run initially exposed one incorrectly chosen negative test
+  vector. After correcting that assertion, all 24 candidate-branch tests
+  passed; the branch was then reverted because the measured gates failed.
+- These are local dev grades, not submissions. The CLI marks prize eligibility
+  false because no transcript bundle was supplied; no race run was performed.
+  No external publication, push, or submission occurred.
+- Detailed notes, preregistration, references, candidate results, test logs and
+  both official outputs are in ignored `.makefun-kit/upgrade-v3-*` artifacts.
