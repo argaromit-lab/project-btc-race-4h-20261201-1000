@@ -1,0 +1,12 @@
+{
+  "lookback": 96,
+  "threshold_bps": 70,
+  "take_profit_bps": 40,
+  "exposure_bps": 6000,
+  "max_hold_bars": 60,
+  "stop_bps": 240,
+  "trailing_bps": 120,
+  "participation": true,
+  "pacing_style": "rebound",
+  "family": "patient-reversion"
+}

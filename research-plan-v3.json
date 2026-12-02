@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "competition": "btc-race-4h-20261201-1000",
+  "context": "V2 failed full dev (-9.597399) and reused terminal (-3.320822). No fresh holdout remains. Its 94 training-positive reversion candidates were displaced by a training-negative trend under the validation-only fallback; V3 disallows that fallback and retains all failed evidence.",
+  "hypotheses": [
+    "Use a bounded 100.25-USDC scalp lot: seek a green close between minutes12..19 after a filled buy, fallback at20, exit at estimated +18 net bps or after8 bars. The participation loop may earn a rebound rather than pay a fixed two-bar exit irrespective of costs.",
+    "Prefer profitable pre-terminal development performance across training and validation, with validation spread and drawdown penalties. Do not use terminal or full-day outcomes for selection.",
+    "Re-test only the training-positive patient reversion families at wider horizons; inherited risk exits, no losing-lot averaging and all official accounting remain unchanged."
+  ],
+  "permitted_data": "same event dev day only; no race or external prices",
+  "selection": {
+    "training": [0, 720],
+    "validation": [[721, 960], [961, 1152]],
+    "terminal_internal_holdout": [1153, 1440],
+    "terminal_reused": true,
+    "terminal_used_for_selection": false,
+    "embargo_bars": 1,
+    "objective": "training net plus sum validation nets minus 0.5*validation PnL spread minus 150*maximum sample drawdown; positive training mandatory when available; prefer positive combined pre-terminal net",
+    "state": "flat/cold start for every sample"
+  },
+  "families": ["patient-reversion", "patient-grid"],
+  "grid": {
+    "lookback": [48, 96],
+    "threshold_bps": [35, 70, 120],
+    "take_profit_bps": [40, 90],
+    "exposure_bps": [6000],
+    "max_hold_bars": [60, 120],
+    "stop_bps": [240],
+    "trailing_bps": [120],
+    "participation": [true],
+    "pacing_style": ["rebound"]
+  },
+  "candidate_count": 48,
+  "promotion": "Official Docker dev strictly positive and exact deterministic actions required; all sample reuse, adverse fee results, activity misses and tail-risk failures disclosed. No claim of fresh OOS or external action."
+}

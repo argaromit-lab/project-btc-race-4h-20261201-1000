@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "competition": "btc-race-4h-20261201-1000",
+  "registered_before_market_data_inspection": true,
+  "permitted_data": "kit dev dataset only; no race data, outside prices or previous entry source",
+  "kit_dataset_sha256": "eba532f5b7d2f91ad3f9389ab467f87a9d6c3f495d01ce80072c29081f10b922",
+  "ndjson_sha256": "5cd5b707c3c14c51eade2f9c7c67706bbc7df06a2c1168402e61a0064b95f4d7",
+  "development_bars": 1440,
+  "selection": {
+    "training": [0, 720],
+    "validation": [[721, 960], [961, 1152]],
+    "terminal_internal_holdout": [1153, 1440],
+    "embargo_bars": 1,
+    "state": "Each sample starts flat and cold; no labels or positions cross boundaries.",
+    "objective": "mean validation PnL minus 0.5*PnL spread, minus 150*maximum drawdown; prefer positive train and nonnegative validation; no terminal reselection",
+    "multiple_comparisons": "All declared family/parameter combinations, including failures, retained.",
+    "independent_future_evidence": false
+  },
+  "families": ["cash", "hold", "momentum", "ema", "donchian", "reversion", "grid-fixed", "grid-adaptive", "hybrid"],
+  "grid": {
+    "lookback": [12, 24, 48],
+    "threshold_bps": [15, 35],
+    "take_profit_bps": [30, 60],
+    "exposure_bps": [6000],
+    "max_hold_bars": [48],
+    "stop_bps": [120],
+    "trailing_bps": [80],
+    "participation": [true]
+  },
+  "participation": "One minimum-sized separate lot on a causal 16-observed-minute cadence until 22 actual fills, 2-bar intended hold. Risk, depth, capital and missing-bar checks override activity. Core entries use up to 600 USDC with <=200 USDC tranches. No fill guarantee.",
+  "risk": "12% latched session drawdown halt, 60% core cap plus a minimum-sized participation lot inside a 75% aggregate cap, depth-aware sizing, bounded buy slippage; emergency sells use full tolerance. Gaps can exceed the close-observed stop.",
+  "cost_scenarios": ["base", "fee2x_closed_loop", "slippage2x", "depth_half", "joint"],
+  "controls": ["no participation", "no core", "adaptive vs fixed grid", "neighbor parameters", "causal prefix", "warmup", "duplicate batch", "missing next bar", "null volume", "collapse while invested", "depth collapse"],
+  "promotion": "Local readiness requires actual official Docker dev>0, two identical action logs, no unresolved engineering tests; internal holdout and activity failures remain prominently disclosed. Future race qualification and profit remain unverified. No external action is authorized by this plan."
+}

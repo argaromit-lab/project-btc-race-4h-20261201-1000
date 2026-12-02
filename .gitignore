@@ -1,0 +1,7 @@
+.env
+.env.*
+.makefun-kit/
+__pycache__/
+*.py[cod]
+transcripts*.tar.gz
+artifacts/raw/

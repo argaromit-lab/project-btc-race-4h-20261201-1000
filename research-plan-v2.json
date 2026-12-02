@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "competition": "btc-race-4h-20261201-1000",
+  "context": "V1 failed full dev (-11.855286 USDC) and internal terminal (-2.990764). All V1 evidence is retained. This is new hypothesis development; no fresh holdout remains.",
+  "hypotheses": [
+    "V1 premature mean exits realize sub-friction moves. Patient reversion requires a rebound and holds for a net profit, a longer mean recovery or a risk exit.",
+    "Wider 35/70/120 bps dislocations and 60/120-minute holding periods may survive one-minute noise and actual round-trip costs.",
+    "Slow EMA trend with longer trailing windows may avoid churning the 8-bps training minute volatility."
+  ],
+  "permitted_data": "same verified event development day only; no race or outside prices",
+  "selection": {
+    "training": [0, 720],
+    "validation": [[721, 960], [961, 1152]],
+    "terminal_internal_holdout": [1153, 1440],
+    "terminal_reused": true,
+    "terminal_used_for_selection": false,
+    "embargo_bars": 1,
+    "objective": "same V1 validation objective; prefer positive train and both nonnegative validations; freeze before descriptive full/reused-terminal reports",
+    "state": "flat/cold start for every sample"
+  },
+  "families": ["patient-reversion", "patient-grid", "slow-trend"],
+  "grid": {
+    "lookback": [12, 24, 48, 96],
+    "threshold_bps": [35, 70, 120],
+    "take_profit_bps": [40, 90],
+    "exposure_bps": [6000],
+    "max_hold_bars": [60, 120],
+    "stop_bps": [120, 240],
+    "trailing_bps": [120],
+    "participation": [true]
+  },
+  "candidate_count": 288,
+  "controls": "retain V1 comparisons, activity and pure-cadence cost; report all candidates, frozen cost stress, internal walk-forward and every aligned 240-bar slice",
+  "promotion": "Official Docker dev>0 and deterministic execution required; no fresh OOS claim; reused terminal never authorizes a profit forecast or external action."
+}
